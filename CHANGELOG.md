@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2026-11-28（v3.4）
+
+- 任务失败推飞书群：`hub/notify.py` 调 `lark-cli im +messages-send`，bot 优先、user 兜底；连续失败第一次必发，之后每 `notify_repeat` 次合并；网页加开关与「测试」按钮，接口 `/api/hub/notify/test`。实测 bot 发送成功。
+- 通知文案压成单行（`｜` 分隔）：`lark-cli.cmd` 经 `cmd /c` 传参时换行会截断命令，这是实测踩到的坑。
+- 新增根 `README.md`；GitHub 入库前脱敏 chat_id / app_id / open_id，并把 `.workbuddy/`、评审文档、源码 zip 及其解包目录移出版本库。
+
 ## 2026-11-28（v3.3）
 
 - 登录态备份：`browser_profile_chrome` 每天打包成 `backups/profiles/profile-YYYY-MM-DD.zip`，排除 Cache 等缓存目录，保留 3 份，zip 校验失败算备份失败。实测 223KB，含 Cookies / Local Storage / Login Data。

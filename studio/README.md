@@ -71,6 +71,15 @@ lark-cli auth logout --json
 - PowerShell 直接执行 `.cmd` 没问题；Python 里必须经 `cmd /c` 调用（已在 `collect/feishu_api.py` 处理）。
 - 授权后重启服务：`.\stop-studio.bat` → `.\start-studio.bat`，网页点「立即读取」。
 
+## 失败通知
+
+对标扫描 / 飞书读取 / 备份失败时，会自动把原因发到飞书群（默认发到 `studio/data/feishu.json` 里的群）。
+
+- 应用身份（bot）优先发，失败再退回用户身份；bot 只要在群里、应用有 `im:message` 即可，不需要给每个人授权发送权限。
+- 连续失败第一次必发，之后每 `notify_repeat`（默认 3）次合并一条，避免每 2 小时刷屏。
+- 开关与「测试」按钮在网页自动化栏；设置项：`notify_feishu`、`notify_repeat`、`notify_chat`。
+- 通知是单行文本（`｜` 分隔）：Windows 下 `lark-cli.cmd` 经 `cmd /c` 传参不接受换行。
+
 ## 访问码与公网
 
 设置环境变量 `LZ_HUB_KEY` 后，所有页面和接口都要先登录：
