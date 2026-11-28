@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>领卓内容中心</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e4ed8'/%3E%3Ctext x='16' y='23' font-size='19' text-anchor='middle' fill='white' font-family='sans-serif'%3E领%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/hub.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">领</div>
+    <div>
+      <h1>领卓内容中心</h1>
+      <small>对标情报 · 爆款图文</small>
+    </div>
+  </div>
+
+  <nav class="views" id="views">
+    <button data-view="bench" class="on">对标账号库</button>
+    <button data-view="feishu">飞书链接库</button>
+  </nav>
+
+  <div class="spacer"></div>
+  <button class="btn ghost" id="btn-refresh">刷新</button>
+  <a class="btn ghost" href="/desk">审阅台</a>
+  <div class="me" id="me" title="点击修改昵称">
+    <div class="avatar" id="me-avatar">?</div>
+    <span class="me-name" id="me-name">设置昵称</span>
+  </div>
+</header>
+
+<div class="stats" id="stats">
+  <span>加载中…</span>
+</div>
+
+<div class="auto-bar" id="auto-bar">
+  <span class="auto-state">自动化设置加载中…</span>
+</div>
+
+<main class="layout">
+  <!-- ======================= 对标账号库 ======================= -->
+  <section class="view" id="view-bench">
+    <aside class="col index-col">
+      <div class="col-head">
+        <div class="seg" id="bench-mode">
+          <button data-mode="reports" class="on">每日报告</button>
+          <button data-mode="accounts">账号库</button>
+        </div>
+        <button class="btn tiny" id="btn-bench-scan" title="扫描 48 小时内的新内容">扫描</button>
+      </div>
+      <div id="bench-filters" class="filters hidden">
+        <select id="f-platform">
+          <option value="">全部平台</option>
+        </select>
+        <select id="f-side">
+          <option value="">全部端</option>
+          <option value="C">C 端</option>
+          <option value="B">B 端</option>
+        </select>
+        <input id="f-q" placeholder="搜账号 / 定位">
+      </div>
+      <div class="col-body" id="bench-index">
+        <div class="empty">正在加载…</div>
+      </div>
+    </aside>
+
+    <aside class="col meta-col">
+      <div class="col-head">
+        <span id="bench-meta-title">元数据</span>
+        <span class="pill" id="bench-meta-count"></span>
+      </div>
+      <div class="col-body" id="bench-meta">
+        <div class="empty">左侧选择一份报告或账号</div>
+      </div>
+    </aside>
+
+    <section class="col output-col">
+      <div class="output" id="bench-output">
+        <div class="center empty">
+          <div>
+            <h3>对标账号库</h3>
+            <p>每日扫描 48 小时内新内容，左侧看元数据，右侧读话题报告。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ======================= 飞书链接库 ======================= -->
+  <section class="view hidden" id="view-feishu">
+    <aside class="col index-col">
+      <div class="col-head">
+        <span>链接</span>
+        <span>
+          <button class="btn tiny" id="btn-feishu-scan" title="读取飞书群新链接">扫群</button>
+          <button class="btn tiny" id="btn-add-link">+ 链接</button>
+        </span>
+      </div>
+      <div class="filters">
+        <select id="f-link-status">
+          <option value="">全部状态</option>
+          <option value="待抓取">待抓取</option>
+          <option value="已抓取">已抓取</option>
+          <option value="已改写">已改写</option>
+          <option value="抓取失败">抓取失败</option>
+        </select>
+        <input id="f-link-q" placeholder="搜标题 / 站点">
+      </div>
+      <div class="col-body" id="feishu-index">
+        <div class="empty">正在加载…</div>
+      </div>
+    </aside>
+
+    <aside class="col meta-col">
+      <div class="col-head">
+        <span>原文元数据</span>
+        <span class="pill" id="feishu-meta-count"></span>
+      </div>
+      <div class="col-body" id="feishu-meta">
+        <div class="empty">左侧选择一条链接</div>
+      </div>
+    </aside>
+
+    <section class="col output-col">
+      <div class="output" id="feishu-output">
+        <div class="center empty">
+          <div>
+            <h3>飞书链接库</h3>
+            <p>同事丢进飞书群的链接会在这里变成小红书图文。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+</main>
+
+<div class="modal hidden" id="modal">
+  <div class="modal-card">
+    <button class="modal-close" id="modal-close">×</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script src="/hub.js"></script>
+</body>
+</html>

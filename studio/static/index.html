@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>领卓内容审阅台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e4ed8'/%3E%3Ctext x='16' y='23' font-size='19' text-anchor='middle' fill='white' font-family='sans-serif'%3E领%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">领</div>
+    <span>领卓内容审阅台</span>
+    <small>留学移民 · 自媒体生产</small>
+  </div>
+
+  <div class="search-wrap">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+      <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+    </svg>
+    <input id="search" type="search" placeholder="搜索标题、备注…" autocomplete="off">
+  </div>
+
+  <div class="spacer"></div>
+
+  <button class="btn btn-ghost" id="btn-refresh" title="刷新列表">刷新</button>
+  <a class="btn btn-ghost" href="/hub">内容中心</a>
+  <button class="btn btn-primary" id="btn-new">+ 新建素材</button>
+
+  <div class="me" id="me">
+    <div class="avatar" id="me-avatar">?</div>
+    <span class="me-name" id="me-name">设置昵称</span>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- 左：素材列表 -->
+  <aside class="list-panel">
+    <div class="list-head">
+      <div class="seg" id="view-switch">
+        <button class="seg-btn on" data-view="items">素材库</button>
+        <button class="seg-btn" data-view="subs">投稿箱</button>
+      </div>
+      <span class="count-pill" id="count">0 条</span>
+    </div>
+    <div class="sub-input hidden" id="sub-input">
+      <input id="sub-url" placeholder="粘贴文章链接，回车收下" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="item-list" id="item-list"></div>
+  </aside>
+
+  <!-- 右：详情 -->
+  <section class="detail" id="detail">
+    <div class="empty" id="empty-state">
+      <div>
+        <h3>从左边选一条素材</h3>
+        <p>这里会并排显示「原始素材」和「改写稿」，可以直接编辑、加批注、发起审阅。<br>
+           同一办公室的同事打开同一个网址就能一起改。</p>
+      </div>
+    </div>
+
+    <div class="hidden" id="detail-body" style="display:flex;flex-direction:column;height:100%;min-height:0;">
+      <div class="detail-head">
+        <div class="dh-top">
+          <div class="dh-title" id="d-title" contenteditable="true" spellcheck="false"></div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+            <span class="save-state" id="save-state"></span>
+            <select class="st" id="d-status" style="cursor:pointer;border:none;padding:4px 8px;font-weight:600;"></select>
+          </div>
+        </div>
+        <div class="dh-sub" id="d-sub"></div>
+        <div class="tabs" id="tabs">
+          <button class="tab on" data-tab="work">对照改写</button>
+          <button class="tab" data-tab="meta">元数据与记录</button>
+        </div>
+      </div>
+
+      <!-- 工作台 -->
+      <div class="workbench" id="tab-work">
+        <div class="panes">
+          <div class="pane">
+            <div class="pane-head">
+              <h4>原始素材</h4>
+              <span class="wc" id="wc-raw"></span>
+              <div class="spacer"></div>
+              <button class="btn btn-ghost btn-sm" id="btn-copy-raw" title="复制原文">复制</button>
+            </div>
+            <div class="pane-body">
+              <div class="source-view" id="raw-view" style="user-select:text;"></div>
+            </div>
+          </div>
+          <div class="pane">
+            <div class="pane-head">
+              <select id="draft-switch">
+                <option value="rewrite_long">改写长文稿</option>
+                <option value="rewrite_script">口播稿</option>
+                <option value="script_original">口播逐字稿</option>
+              </select>
+              <span class="wc" id="wc-draft"></span>
+              <div class="spacer"></div>
+              <div class="seg" id="draft-mode">
+                <button class="seg-btn on" data-mode="edit">编辑</button>
+                <button class="seg-btn" data-mode="preview">预览</button>
+              </div>
+            </div>
+            <div class="pane-body">
+              <textarea class="editor" id="draft-editor" spellcheck="false"
+                        placeholder="在这里写改写稿…"></textarea>
+              <div class="preview hidden" id="draft-preview"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 元数据 -->
+      <div class="meta-view hidden" id="tab-meta">
+        <div class="meta-grid" id="meta-grid"></div>
+        <div class="log-box">
+          <h3>审阅与操作记录</h3>
+          <div id="log-list"></div>
+        </div>
+        <div style="max-width:900px;margin-top:28px;padding-top:18px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;">
+          <a class="btn btn-ghost" id="btn-export" style="text-decoration:none;">导出 Markdown</a>
+          <button class="btn btn-ghost" id="btn-delete" style="color:#c92a2a;border-color:#ffc9c9;">删除这条素材</button>
+          <span class="hint">删除不可恢复，建议先导出</span>
+        </div>
+      </div>
+    </div>
+    <!-- 投稿详情 -->
+    <div class="hidden" id="sub-detail" style="display:flex;flex-direction:column;height:100%;min-height:0;">
+      <div class="detail-head">
+        <div class="dh-top">
+          <div class="dh-title" id="sd-title" style="cursor:default;"></div>
+          <span class="st" id="sd-status"></span>
+        </div>
+        <div class="dh-sub" id="sd-sub"></div>
+        <div style="display:flex;gap:8px;margin-top:12px;" id="sd-actions">
+          <button class="btn btn-primary btn-sm" id="btn-sd-promote">转为素材</button>
+          <button class="btn btn-ghost btn-sm" id="btn-sd-refetch">重新抓取</button>
+          <a class="btn btn-ghost btn-sm" id="btn-sd-open" target="_blank" rel="noopener">打开原网页</a>
+          <button class="btn btn-ghost btn-sm" id="btn-sd-del" style="color:#c92a2a;border-color:#ffc9c9;margin-left:auto;">删除</button>
+        </div>
+      </div>
+      <div class="workbench">
+        <div class="panes">
+          <div class="pane">
+            <div class="pane-head">
+              <h4>抓取到的正文</h4>
+              <span class="wc" id="sd-len"></span>
+            </div>
+            <div class="pane-body">
+              <div class="source-view" id="sd-text" style="user-select:text;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- 右侧批注 -->
+  <aside class="side" id="side">
+    <div class="side-head">
+      <h4>批注 <span class="count-pill" id="cmt-count" style="margin-left:4px;">0</span></h4>
+      <button class="btn btn-ghost btn-sm" id="btn-show-resolved">显示已解决</button>
+    </div>
+    <div class="side-body" id="cmt-list"></div>
+    <div class="cmt-form">
+      <div class="anchor-preview hidden" id="anchor-preview">
+        <span id="anchor-text"></span>
+        <button id="anchor-clear" title="取消引用">×</button>
+      </div>
+      <textarea id="cmt-input" placeholder="写批注…  在正文里选中一句话，会自动引用进来"></textarea>
+      <div class="cmt-form-foot">
+        <span class="hint" id="cmt-hint">Ctrl + Enter 提交</span>
+        <button class="btn btn-primary btn-sm" id="btn-cmt-send">提交批注</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- 昵称弹窗 -->
+<div class="modal-mask hidden" id="name-modal">
+  <div class="modal">
+    <div class="modal-head">先设置一下你的昵称</div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--ink-2);line-height:1.7;margin-bottom:14px;">
+        改稿和批注都会记上名字，方便同事知道是谁改的。不用密码，填完就能进。
+      </p>
+      <div class="field">
+        <label>你的名字</label>
+        <input id="name-input" maxlength="24" placeholder="例如：小王 / Vivian" autocomplete="off">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary" id="btn-name-ok">进入审阅台</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新建素材弹窗 -->
+<div class="modal-mask hidden" id="new-modal">
+  <div class="modal">
+    <div class="modal-head">新建素材</div>
+    <div class="modal-body">
+      <div class="field"><label>标题</label><input id="n-title" placeholder="素材标题"></div>
+      <div class="field"><label>来源链接</label><input id="n-url" placeholder="https://..."></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="field"><label>平台</label>
+          <select id="n-platform">
+            <option>公众号</option><option>小红书</option><option>抖音</option>
+            <option>视频号</option><option>B站</option><option>YouTube</option>
+            <option>TikTok</option><option>Instagram</option><option>网站</option>
+          </select>
+        </div>
+        <div class="field"><label>类型</label>
+          <select id="n-type"><option>文章</option><option>图文</option><option>视频</option></select>
+        </div>
+      </div>
+      <div class="field"><label>内容栏目</label>
+        <select id="n-category">
+          <option>签证政策</option><option>留学申请</option><option>移民路径</option>
+          <option>职业评估</option><option>州担保</option><option>落地生活</option><option>行业观察</option>
+        </select>
+      </div>
+      <div class="field"><label>原始素材正文（可留空，稍后粘贴）</label><textarea id="n-raw" placeholder="把原文或逐字稿贴进来…"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="btn-new-cancel">取消</button>
+      <button class="btn btn-primary" id="btn-new-ok">创建</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>

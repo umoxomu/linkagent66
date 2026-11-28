@@ -1,0 +1,8 @@
+# 服务端只用标准库，不需要额外依赖。
+# 采集（Playwright）与图文渲染（Pillow）需要下面两个包：
+playwright>=1.45.0
+Pillow>=10.0.0
+
+# 安装后如首次使用浏览器采集，执行一次：
+#   python -m playwright install chromium
+# cloudflared 是独立可执行文件，放 tools/cloudflared.exe，不走 pip。

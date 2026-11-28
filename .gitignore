@@ -1,0 +1,29 @@
+# 运行时数据：数据库、登录态、媒体、日志、备份，都不进版本库
+studio/data/
+data/
+backups/
+*.db
+*.db-wal
+*.db-shm
+
+# 第三方与二进制
+tools/MediaCrawler/
+tools/cloudflared.exe
+**/.venv/
+**/node_modules/
+
+# Python 缓存
+**/__pycache__/
+*.pyc
+*.pyo
+
+# 临时产物
+work/
+*.log
+*.part
+*.tmp
+# 内部资料与快照，不入库
+.workbuddy/
+review-*.md
+*.zip
+领卓内容中心-v3-源码/

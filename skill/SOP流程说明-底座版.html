@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自媒体素材库自动化底座 · 使用流程说明（演示版）</title>
+<style>
+  :root{
+    --bg:#ffffff; --panel:#f6f8fb; --line:#e3e8ef; --ink:#1d2129; --ink2:#4e5969; --ink3:#86909c;
+    --brand:#1f6feb; --brand-soft:#eaf2ff;
+    --ok:#0f9d58; --warn:#ff8800; --bad:#e5484d;
+    --c1:#c3dd40; --c2:#ad82f7; --c3:#b1e8fc; --c4:#ff8800;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+       font-size:15px;line-height:1.75;}
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 24px 80px;}
+  h1{font-size:26px;margin:0 0 6px;}
+  h2{font-size:20px;margin:44px 0 14px;padding-left:10px;border-left:4px solid var(--brand);}
+  h3{font-size:16px;margin:24px 0 10px;color:var(--ink);}
+  p{margin:8px 0;}
+  .sub{color:var(--ink3);font-size:13px;}
+  .lead{background:var(--brand-soft);border:1px solid #d3e3ff;border-radius:10px;padding:14px 16px;margin:16px 0;}
+  nav{position:sticky;top:0;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);
+      padding:10px 0;z-index:5;backdrop-filter:blur(6px);}
+  nav a{display:inline-block;margin-right:14px;color:var(--brand);text-decoration:none;font-size:14px;}
+  nav a:hover{text-decoration:underline;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0;}
+  table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:14px;margin:12px 0;}
+  th,td{border:1px solid var(--line);padding:9px 11px;vertical-align:top;word-break:break-word;}
+  th{background:#eef2f7;text-align:left;font-weight:600;}
+  code{background:#f0f2f5;border-radius:4px;padding:1px 5px;font-size:13px;
+       font-family:Consolas,"Courier New",monospace;word-break:break-all;}
+  .tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;color:#1d2129;}
+  .t1{background:var(--c1)} .t2{background:var(--c2)} .t3{background:var(--c3)} .t4{background:var(--c4);color:#fff}
+  .pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;border:1px solid var(--line);color:var(--ink2);}
+  .ok{color:var(--ok)} .bad{color:var(--bad)} .warn{color:var(--warn)}
+  .step{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04);}
+  .step .no{display:inline-block;min-width:26px;height:26px;line-height:26px;text-align:center;
+            border-radius:50%;background:var(--brand);color:#fff;font-size:13px;margin-right:8px;}
+  .steptop{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .step h4{margin:0;font-size:16px;}
+  .why{background:#fff8ec;border-left:4px solid var(--warn);padding:8px 12px;border-radius:0 8px 8px 0;font-size:14px;margin:8px 0;}
+  .do{font-size:14px;margin:8px 0;}
+  .kv{color:var(--ink2);font-size:14px;}
+  .kv b{color:var(--ink);font-weight:600;}
+  ul{margin:8px 0;padding-left:22px;} li{margin:4px 0;}
+  .rst{background:#f3f6ff;border-left:4px solid var(--brand);padding:8px 12px;margin:10px 0;font-size:14px;}
+  footer{margin-top:50px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink3);font-size:13px;}
+  .layout{display:flex;gap:28px;align-items:flex-start;}
+  .sidebar{position:sticky;top:16px;flex:0 0 236px;width:236px;max-height:calc(100vh - 32px);overflow:auto;
+          background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 12px;}
+  .sidebar .sdtitle{font-size:13px;color:var(--ink3);margin:2px 0 8px 6px;}
+  .sidebar a{display:block;padding:6px 8px;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:14px;line-height:1.5;}
+  .sidebar a:hover{background:#eef3fb;color:var(--brand);}
+  .sidebar a.lv1{font-weight:600;color:var(--ink);margin-top:8px;}
+  .sidebar a.lv2{padding-left:20px;font-size:13px;}
+  .main{flex:1;min-width:0;}
+  @media (max-width:900px){
+    .layout{display:block}
+    .sidebar{position:static;width:auto;max-height:none;margin-bottom:18px}
+  }
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:12px 0;}
+  .flow .node{flex:1;min-width:150px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;}
+  .flow .node .t{font-weight:600;font-size:14px;margin-bottom:4px;}
+  .flow .node .ts{font-size:12px;color:var(--ink3);}
+  .flow .arr{display:flex;align-items:center;color:var(--ink3);font-size:20px;}
+  .node.blue{background:var(--brand-soft);border-color:var(--brand);}
+  .node.green{background:#eaf7f0;border-color:var(--ok);}
+  .node.yellow{background:#fdf6e7;border-color:var(--warn);}
+  .node.red{background:#fdecec;border-color:var(--bad);}
+  .tabs{display:flex;gap:10px;margin:16px 0 0;}
+  .tabbtn{flex:1;padding:11px 14px;font-size:15px;font-weight:600;border:1px solid var(--line);
+          border-radius:10px;background:#fff;color:var(--ink2);cursor:pointer;}
+  .tabbtn:hover{border-color:var(--brand);color:var(--brand);}
+  .tabbtn.active{background:var(--brand);color:#fff;border-color:var(--brand);}
+  .tabpanel{margin:14px 0;}
+  .hidden{display:none !important;}
+  .copybox{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:12px 0;background:#fff;}
+  .copyhd{display:flex;justify-content:space-between;align-items:center;gap:12px;
+          background:var(--panel);padding:8px 14px;font-size:13px;color:var(--ink2);border-bottom:1px solid var(--line);}
+  .copybtn{flex:0 0 auto;padding:4px 14px;font-size:13px;border:1px solid var(--brand);color:var(--brand);
+           background:#fff;border-radius:6px;cursor:pointer;}
+  .copybtn:hover{background:var(--brand);color:#fff;}
+  .copybox pre{margin:0;padding:14px 16px;background:#f8fafc;color:var(--ink);font-size:13px;line-height:1.75;
+               font-family:Consolas,"Courier New",monospace;white-space:pre-wrap;word-break:break-word;overflow-x:auto;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="sdtitle">目录 · 点标题直接跳</div>
+  <a class="lv1" href="#intro">📖 先看懂：这套东西在干嘛</a>
+  <a class="lv2" href="#things">它靠哪三样东西运转</a>
+  <a class="lv1" href="#pipes">🔀 四条流水线</a>
+  <a class="lv1" href="#flow">✍️ 改写主流程</a>
+  <a class="lv1" href="#dod">✅ 完成的定义</a>
+  <a class="lv1" href="#setup">🚀 部署逻辑（8 步）</a>
+  <a class="lv1" href="#prompt">📋 提示词（懒人版 / 步骤版）</a>
+</aside>
+<main class="main">
+
+<h1>自媒体素材库自动化底座 · 使用流程说明</h1>
+<div class="sub">🧩 <b>这是演示版</b>：一页讲清两件事——<b>素材怎么自动进来</b>，以及<b>素材怎么变成一篇能直接用的稿</b>。所有跟「人 / 账号 / 数据」绑定的地方都用占位表述，不出现任何真实信息。</div>
+
+<nav>
+  <a href="#intro">📖 先看懂</a>
+  <a href="#pipes">🔀 四条流水线</a>
+  <a href="#flow">✍️ 改写主流程</a>
+  <a href="#dod">✅ 完成定义</a>
+  <a href="#setup">🚀 部署逻辑</a>
+  <a href="#prompt">📋 提示词</a>
+</nav>
+
+<h2 id="intro">📖 先看懂：这套东西到底在干嘛</h2>
+<div class="lead">
+<b>说人话就一句话：</b>把「刷到的好内容、好灵感」，自动整理成「你自己能直接用的选题和创作素材」。<br><br>
+<b>它每天是这样运转的：</b><br>
+① <b>素材进来</b>——要么你在微信上刷到一条转发给它，要么它每天定时去采集参考账号的新内容 / 行业资讯；<br>
+② <b>登记</b>——进飞书表格，标上平台、类型（视频/图文/文章）、标题；<br>
+③ <b>把内容取出来</b>——视频就转成文字，文章就取正文；<br>
+④ <b>按你的语气重写</b>——不是照搬，是换了开头、换了结构、换了结尾的一篇新内容；<br>
+⑤ <b>存成文档 + 表格打橙标</b>——你打开表，看见橙色的「已改写待审核」，点进去审稿。<br><br>
+<b>所以你每天真正要做的只有一件事：审稿，通过后发出去。</b>
+</div>
+
+<h3 id="things">它靠三样东西撑起来（缺一个就转不动）</h3>
+<table>
+  <colgroup><col style="width:18%"><col style="width:36%"><col style="width:46%"></colgroup>
+  <tr><th>角色</th><th>是谁</th><th>负责哪一段</th></tr>
+  <tr><td><b>🧠 大脑</b></td><td>本 skill<br><span class="sub">（自媒体素材库自动化底座）</span></td><td>定规则：素材怎么登记、按什么格式重写、写到哪张表、什么算完成。<b>它也依赖下面那个「手脚」。</b></td></tr>
+  <tr><td><b>🦾 手脚</b></td><td>采集引擎 <code>blogger-video-pipeline</code><br><span class="sub">（已内置，见 Step 0）</span></td><td>真干活：获取视频、抽音频、转成文字、各平台取内容。没有它，视频类素材一步都走不动。</td></tr>
+  <tr><td><b>📦 仓库</b></td><td>飞书表格 + 知识库<br><span class="sub">（素材表 / 资讯表 / 文档）</span></td><td>存素材、存稿、存进度。表里一屏看清状态，稿子在知识库里能直接编辑。</td></tr>
+</table>
+<div class="rst">⚠️ <b>常见误解：</b>本 skill <b>不是</b>采集工具。它调用采集引擎 <code>blogger-video-pipeline</code> 去获取内容，自己只管「选题 → 重写 → 入库」。所以<b>部署第一步就是确认采集引擎在不在</b>。</div>
+
+<div class="tocmini" style="background:#f8fafc;border:1px dashed var(--line);border-radius:10px;padding:10px 14px;font-size:14px;margin:12px 0;">
+<b>接下来你要做的事就两步：</b><br>
+<b>① 先看懂这套系统在干嘛</b>（下面三条：🔀 四条流水线 → ✍️ 改写主流程 → ✅ 完成的定义）<br>
+<b>② 再部署一次</b>（后面「🚀 部署逻辑」，一次性，半小时到一小时）；装完以后只用：微信转发素材 / 等定时任务跑 / 审橙标稿子。<br>
+全程大部分都让 AI 帮你做，你只做「扫码、确认」这类给人做的操作。
+</div>
+
+<h2 id="pipes">🔀 入口流水线：素材是怎么自动进来的</h2>
+<div class="lead">
+<b>四个入口</b>：微信转发、参考账号周采集、跨境资讯周采集、AI 资讯周采集 —— <span class="bad">四个最后都要按你的 <span class="var" style="background:#fff7e6;border:1px dashed #ff8800;padding:0 5px;color:#a85800;font-weight:600;">{作者}</span> 人设重写</span>，差别只在「素材怎么进来」。<br>
+前两条（微信转发、参考账号周采集）取的是<b>完整素材</b>（要获取视频、转成文字）；后两条（两张资讯周采集）取的是<b>新闻条目</b>：先写四列（日期/链接/内容/选题方向）+ 是否改写列做初判，判「是」的当场走同一套改写链路。
+</div>
+
+<div class="flow">
+  <div class="node"><div class="t">① 微信转发</div><div class="ts">随时 · 手动触发</div></div>
+  <div class="arr">→</div>
+  <div class="node"><div class="t">② 参考账号周采集</div><div class="ts">每周五 09:00</div></div>
+  <div class="arr">→</div>
+  <div class="node yellow"><div class="t">③ 跨境资讯周采集</div><div class="ts">每周五 08:30</div></div>
+  <div class="arr">→</div>
+  <div class="node blue"><div class="t">④ AI 资讯周采集</div><div class="ts">每周五 08:35</div></div>
+</div>
+<div class="rst">四个入口最后都汇到同一段：<b>按你的 <span class="var" style="background:#fff7e6;border:1px dashed #ff8800;padding:0 5px;color:#a85800;font-weight:600;">{作者}</span> 人设重写 → 质量闸门 → 存成文档 → 回写表格</b>。</div>
+
+<div style="background:#fbfcfe;border:1px solid var(--line);border-radius:12px;padding:18px;overflow-x:auto;margin:14px 0;">
+<svg viewBox="0 0 900 492" width="100%" role="img" aria-label="四条入口流水线，最后都要走作者人设改写">
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#86909c"/>
+    </marker>
+  </defs>
+  <style>
+    .n{fill:#ffffff;stroke:#c9d3e0;stroke-width:1.2}
+    .nb{fill:#eaf2ff;stroke:#1f6feb;stroke-width:1.4}
+    .ng{fill:#eaf7f0;stroke:#0f9d58;stroke-width:1.4}
+    .ny{fill:#fdf6e7;stroke:#ff8800;stroke-width:1.2}
+    .np{fill:#f5f0ff;stroke:#ad82f7;stroke-width:1.2}
+    .nr{fill:#fdecec;stroke:#e5484d;stroke-width:1.4}
+    .t{font-size:14px;fill:#1d2129;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+    .ts{font-size:12px;fill:#6b7480;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+    .lbl{font-size:12px;fill:#6b7480;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+    .h{font-size:13px;fill:#1f6feb;font-weight:bold;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+  </style>
+
+  <text class="h" x="20" y="24">四条入口流水线 · 差异只在「素材怎么进来」，改写这一环四条共用</text>
+  <text class="ts" x="20" y="44">上面一行 = 入口；中间 = 各自的预处理；共用段 = ⚙️{作者}人设改写；底部 = 回写哪张表</text>
+
+  <rect class="np" x="20"  y="60" width="200" height="56" rx="10"/>
+  <text class="t" x="120" y="83" text-anchor="middle">微信转发 / 发链接</text>
+  <text class="ts" x="120" y="102" text-anchor="middle">随时 · 手动触发</text>
+
+  <rect class="ng" x="240" y="60" width="200" height="56" rx="10"/>
+  <text class="t" x="340" y="83" text-anchor="middle">参考账号周采集</text>
+  <text class="ts" x="340" y="102" text-anchor="middle">每周五 09:00 · 逐个串行</text>
+
+  <rect class="ny" x="460" y="60" width="200" height="56" rx="10"/>
+  <text class="t" x="560" y="83" text-anchor="middle">跨境资讯周采集</text>
+  <text class="ts" x="560" y="102" text-anchor="middle">每周五 08:30</text>
+
+  <rect class="nb" x="680" y="60" width="200" height="56" rx="10"/>
+  <text class="t" x="780" y="83" text-anchor="middle">AI 资讯周采集</text>
+  <text class="ts" x="780" y="102" text-anchor="middle">每周五 08:35</text>
+
+  <line x1="120" y1="116" x2="120" y2="146" stroke="#86909c" marker-end="url(#ar)"/>
+  <line x1="340" y1="116" x2="340" y2="146" stroke="#86909c" marker-end="url(#ar)"/>
+  <line x1="560" y1="116" x2="560" y2="146" stroke="#86909c" marker-end="url(#ar)"/>
+  <line x1="780" y1="116" x2="780" y2="146" stroke="#86909c" marker-end="url(#ar)"/>
+
+  <rect class="n" x="20" y="150" width="420" height="66" rx="10"/>
+  <text class="t" x="230" y="177" text-anchor="middle">①② 采集 → 获取视频 / 取全文 → 转成文字</text>
+  <text class="ts" x="230" y="197" text-anchor="middle">周采集：近 30 天、点赞达标、每周 3 个轮转、随机间隔处理</text>
+
+  <rect class="n" x="480" y="150" width="400" height="66" rx="10"/>
+  <text class="t" x="680" y="177" text-anchor="middle">③④ 入资讯表四列 + 是否改写列（E）初判</text>
+  <text class="ts" x="680" y="197" text-anchor="middle">日期 / 链接 / 内容 / 选题方向 → 判「是」立刻进改写</text>
+
+  <line x1="230" y1="216" x2="230" y2="246" stroke="#86909c" marker-end="url(#ar)"/>
+  <line x1="680" y1="216" x2="680" y2="246" stroke="#86909c" marker-end="url(#ar)"/>
+
+  <rect class="nr" x="20" y="250" width="860" height="72" rx="10"/>
+  <text class="t" x="450" y="277" text-anchor="middle">🔴 ⚙️{作者}人设改写 → qa_check 闸门 → 建飞书文档 → 回写表格</text>
+  <text class="ts" x="450" y="297" text-anchor="middle">四条流水线共用这一段：口语温和、禁照抄、禁编造数据、带 Hook+CTA；过不了闸门不入库</text>
+  <text class="ts" x="450" y="315" text-anchor="middle">稿件格式（底座默认）：资讯统一文章三节式；品牌案例类也走普通改写</text>
+
+  <line x1="230" y1="322" x2="230" y2="352" stroke="#86909c" marker-end="url(#ar)"/>
+  <line x1="680" y1="322" x2="680" y2="352" stroke="#86909c" marker-end="url(#ar)"/>
+
+  <rect class="ng" x="20" y="356" width="420" height="60" rx="10"/>
+  <text class="t" x="230" y="381" text-anchor="middle">素材表 / 周采集表</text>
+  <text class="ts" x="230" y="401" text-anchor="middle">贴文档列 + 完成情况列打橙色「已改写待审核」</text>
+
+  <rect class="nb" x="480" y="356" width="400" height="60" rx="10"/>
+  <text class="t" x="680" y="381" text-anchor="middle">跨境资讯表 / AI 资讯表</text>
+  <text class="ts" x="680" y="401" text-anchor="middle">不许交叉写；判「是」的贴文档、打橙标</text>
+
+  <line x1="20" y1="436" x2="880" y2="436" stroke="#e3e8ef"/>
+  <text class="lbl" x="20" y="458">一句话：进来的路不同，出来的东西一样 —— 都是 ⚙️{作者} 口吻、可直接发的稿。</text>
+  <text class="lbl" x="20" y="474" fill="#e5484d">只有判为「否」的新闻条目才不生成稿件；判「是」必须改写完。</text>
+</svg>
+</div>
+
+<h3>流水线 1 · 参考账号周采集（每周五 09:00 自动跑）</h3>
+<div class="card">
+<table>
+  <colgroup><col style="width:16%"><col style="width:84%"></colgroup>
+  <tr><th>触发</th><td>定时任务（示例：每周五 09:00），写入「参考账号视频采集-复刻」表。</td></tr>
+  <tr><th>输入</th><td>参考账号清单：平台列可能是多值，按「包含」判断；账号在各平台的主页链接读清单表字段，为空则降级只跑有链接的平台。</td></tr>
+  <tr><th>主题筛选</th><td>⬜ 这里由使用方填自己的赛道与黑白名单，<b>底座不预置任何人的实际名单</b>。机制固定、词条可变：<br>
+  判定顺序：<b>先过阈值 → 再过黑名单（命中即扔）→ 再看白名单（没命中也不收）</b>。<br>
+  ✅ <b>白名单（要）</b>：⬜ 按你的赛道填。<b>❌ 黑名单（排除）</b>：⬜ 按你的赛道填。<br>
+  阈值：⬜ 时间窗（示例：近 30 天）· ⬜ 点赞数（示例：>100）。<br>
+  被过滤掉的条目<b>必须登记到「已排除」清单并写明原因</b>，<span class="bad">不许静默丢弃</span>。</td></tr>
+  <tr><td>处理节奏</td><td>一个账号走完全流程（获取→转文字→重写→建档→入库）才换下一个；账号之间随机间隔处理，不并发；单账号每批有限额，批间、条间留出随机间隔。</td></tr>
+  <tr><td>产出标准</td><td>每条命中素材建<b>一个</b>飞书文档（逐字稿+改写稿合并，标题=原标题），链接贴结果表文档列；<b>完成情况列必须打橙色「已改写待审核」，不留空</b>。</td></tr>
+</table>
+</div>
+
+<h3>流水线 2 &amp; 3 · 两张资讯周采集（每周五 08:30 / 08:35 自动跑，窗口 = 最近 7 天）</h3>
+<div class="card">
+<table>
+  <colgroup><col style="width:16%"><col style="width:42%"><col style="width:42%"></colgroup>
+  <tr><th></th><th>跨境资讯周采集（周五 08:30）</th><th>AI 资讯周采集（周五 08:35）</th></tr>
+  <tr><td>🔴 采集窗口</td><td colspan="2"><b>最近 7 天</b>（周频铁律）。</td></tr>
+  <tr><td>🔴 改写上限</td><td colspan="2">判「是」的<b>每次最多改写 12 条</b>；超出的照常入表、完成情况列留空，下次优先处理</td></tr>
+  <tr><td>写哪张表</td><td>跨境资讯热点（只准写这张）</td><td>AI 资讯热点（只准写这张）</td></tr>
+  <tr><td>过滤规则</td><td><b>不过滤主题</b>，只剔纯广告/招商/课程/展会</td><td><b>宽进</b>：基本全收；只剔非 AI、纯娱乐、广告课程、站方垃圾；拿不准一律收</td></tr>
+  <tr><td>怎么入表</td><td colspan="2">先填四列：<b>日期 / 链接 / 内容 / 选题方向</b>，同批在<b>是否改写列做 AI 初判</b>。<br><span class="sub">判「是」的标准：能跟着复现的教程 / 提效实操 / 与你赛道相关 = 是；纯融资估值、宏观政策、行业八卦 = 否。</span></td></tr>
+  <tr><td>🔴 判「是」<br>必须改写</td><td colspan="2"><b>不是「入表就完事」</b>。判「是」的条目<b>当场按 <span class="var" style="background:#fff7e6;border:1px dashed #ff8800;padding:0 5px;color:#a85800;font-weight:600;">{作者}</span> 人设走完整改写链路</b>：取全文 → 写原文文字稿 + 改写长文稿 + 口播稿 → 过闸门 → 建文档 → 回写表格。<span class="bad">不许把「入表」当成交付，也不许只贴个链接不出稿。</span></td></tr>
+</table>
+</div>
+
+<h3>流水线 4 · 微信转发 / 对话发链接（手动，随时）</h3>
+<div class="card">
+<div class="rst" style="margin-bottom:8px">🔴 <b>取源优先级：抖音 ＞ 小红书 ＞ 视频号</b>。收到<b>小红书链接</b>时，<b>先拿标题 / 话题关键词去该账号的抖音号找同一条视频</b>，找到了就取抖音；抖音没有才降级取小红书；再没有才视频号。<b>建议直接发抖音链接</b>——源更完整。</div>
+<table>
+  <colgroup><col style="width:16%"><col style="width:84%"></colgroup>
+  <tr><th>触发</th><td>用户在微信发给助理，或直接在对话里发链接。<b>没有定时任务包裹</b>。优先发抖音链接。</td></tr>
+  <tr><th>多条间隔</th><td>一次收到<b>多条链接</b>时<b>排队串行处理</b>，每条之间插入<b>不固定</b>的随机等待，不连发。</td></tr>
+  <tr><th>处理</th><td>不设门槛、全部处理。登记进素材表 → 走下面「改写主流程」这一整条。</td></tr>
+  <tr><th>标准</th><td>素材链接列必须有可用链接；没有就标「待补链接」，<span class="bad">不许凭标题编稿</span>。</td></tr>
+</table>
+</div>
+
+<h2 id="flow">✍️ 改写主流程（每条素材都过这 7 步）</h2>
+<div style="background:#fbfcfe;border:1px solid var(--line);border-radius:12px;padding:18px;overflow-x:auto;margin:14px 0;">
+<svg viewBox="0 0 900 150" width="100%" role="img" aria-label="改写主流程七步">
+  <defs>
+    <marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#86909c"/>
+    </marker>
+  </defs>
+  <style>
+    .n{fill:#ffffff;stroke:#c9d3e0;stroke-width:1.2}
+    .nb{fill:#eaf2ff;stroke:#1f6feb;stroke-width:1.4}
+    .ng{fill:#eaf7f0;stroke:#0f9d58;stroke-width:1.4}
+    .t{font-size:13px;fill:#1d2129;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+    .ts{font-size:11px;fill:#6b7480;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+    .h{font-size:13px;fill:#1f6feb;font-weight:bold;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+  </style>
+
+  <text class="h" x="22" y="20">✍️ 改写主流程 · 每条走改写链路的素材都过这 7 步</text>
+
+  <rect class="nb" x="22"  y="36" width="112" height="70" rx="10"/>
+  <text class="t"  x="78"  y="66" text-anchor="middle">1 · 素材进来</text>
+  <text class="ts" x="78"  y="86" text-anchor="middle">转发/链接/周采集</text>
+
+  <line x1="136" y1="71" x2="146" y2="71" stroke="#86909c" marker-end="url(#ar2)"/>
+
+  <rect class="n" x="146" y="36" width="112" height="70" rx="10"/>
+  <text class="t"  x="202" y="66" text-anchor="middle">2 · 登记分类</text>
+  <text class="ts" x="202" y="86" text-anchor="middle">判平台·类型·栏目</text>
+
+  <line x1="260" y1="71" x2="270" y2="71" stroke="#86909c" marker-end="url(#ar2)"/>
+
+  <rect class="n" x="270" y="36" width="112" height="70" rx="10"/>
+  <text class="t"  x="326" y="66" text-anchor="middle">3 · 取全内容</text>
+  <text class="ts" x="326" y="86" text-anchor="middle">取正文/视频转文字</text>
+
+  <line x1="384" y1="71" x2="394" y2="71" stroke="#86909c" marker-end="url(#ar2)"/>
+
+  <rect class="n" x="394" y="36" width="112" height="70" rx="10"/>
+  <text class="t"  x="450" y="66" text-anchor="middle">4 · 按类型分流</text>
+  <text class="ts" x="450" y="86" text-anchor="middle">文章/视频/图文</text>
+
+  <line x1="508" y1="71" x2="518" y2="71" stroke="#86909c" marker-end="url(#ar2)"/>
+
+  <rect class="n" x="518" y="36" width="112" height="70" rx="10"/>
+  <text class="t"  x="574" y="66" text-anchor="middle">5 · 按人设重写</text>
+  <text class="ts" x="574" y="86" text-anchor="middle">新开头·重排·新结尾</text>
+
+  <line x1="632" y1="71" x2="642" y2="71" stroke="#86909c" marker-end="url(#ar2)"/>
+
+  <rect class="nb" x="642" y="36" width="112" height="70" rx="10"/>
+  <text class="t"  x="698" y="66" text-anchor="middle">6 · 质量闸门</text>
+  <text class="ts" x="698" y="86" text-anchor="middle">不过就改·最多2轮</text>
+
+  <line x1="756" y1="71" x2="766" y2="71" stroke="#86909c" marker-end="url(#ar2)"/>
+
+  <rect class="ng" x="766" y="36" width="112" height="70" rx="10"/>
+  <text class="t"  x="822" y="66" text-anchor="middle">7 · 入库 + 回读</text>
+  <text class="ts" x="822" y="86" text-anchor="middle">存文档 + 打橙标</text>
+
+  <text class="ts" x="22" y="128">第 6 步是闸门：改写 ≠ 复制，过不了就退回第 5 步再改，最多 2 轮，还不过就不入库。</text>
+</svg>
+</div>
+
+<div class="step"><span class="no">1</span><h4>素材进来</h4>
+<div class="kv">入口：微信助理转发 / 对话直接发链接 / 每周五自动周采集命中。<b>出口</b>：素材表一条新行，链接列有可用链接（没有就标「待补链接」，<span class="bad">不许凭标题编稿</span>）。</div></div>
+
+<div class="step"><span class="no">2</span><h4>登记 + 自动分类</h4>
+<div class="kv">平台按来源判；<b>类型必须自己判</b>，写进类型列，不留空、不写「待核实」；栏目按主题。<b>符合列：一律自动打「符合」，不做内容筛选；迫切程度列永远留空，只有你手打。</b></div></div>
+
+<div class="step"><span class="no">3</span><h4>取全内容</h4>
+<div class="kv">文章 → 取正文全文；视频 → 获取并转成文字；图文 → 取正文全文。<b>出口</b>：完整的原文文本（文章）或完整逐字稿（视频），<span class="bad">不是只取开头</span>。</div></div>
+
+<div class="step"><span class="no">4</span><h4>按类型列分流</h4>
+<div class="kv">类型决定这篇怎么产出：文章出「长文 + 口播」，视频出「说明 + 口播」，图文出「说明 + 口播」。<b>出口</b>：确定这篇要写几段、每段多少字。</div></div>
+
+<div class="step"><span class="no">5</span><h4>按 <span class="var" style="background:#fff7e6;border:1px dashed #ff8800;padding:0 5px;color:#a85800;font-weight:600;">{作者}</span> 人设重写</h4>
+<div class="kv">温暖朋友式、具体、口语、有分寸；从具体工作麻烦切入 → 卡点 → 工具/步骤 → 验收与边界 → 自然邀请。不许把原作者经历写成 <span class="var" style="background:#fff7e6;border:1px dashed #ff8800;padding:0 5px;color:#a85800;font-weight:600;">{作者}</span> 亲历，不许编造数据、收益、案例。<b>出口</b>：一份 md 初稿。</div></div>
+
+<div class="step"><span class="no">6</span><h4>闸门质检</h4>
+<div class="kv">检查：结构、字数、推广词、中英混杂、开头/结尾、与原文重叠度。<b>不过就自动改，最多 2 轮</b>；仍不过 → 不发布，备注写「受阻：原因」。<b>出口</b>：0 阻塞项的 md。</div></div>
+
+<div class="step"><span class="no">7</span><h4>入库 + 回读</h4>
+<div class="kv">建文档（知识库父节点下，标题 = 原标题）→ 回写文档卡片 + 完成情况打<span class="tag t4">已改写待审核</span> → 回读确认链接点得开、内容完整。<b>出口</b>：表格里文档有链接、完成情况有橙标。</div></div>
+
+<h2 id="dod">✅ 完成的定义（DoD）</h2>
+<ul>
+  <li>质量闸门 0 阻塞（<span class="bad">没过闸门不入库</span>）；</li>
+  <li>飞书文档建在知识库父节点下、标题等于原标题、内容完整；</li>
+  <li>表格文档列挂上文档卡片、完成情况列打 <span class="tag t4">已改写待审核</span>；</li>
+  <li>回读确认链接点得开；</li>
+  <li>你已有的完成情况值（已改成图文/视频/文章）<b>不覆盖</b>，只追加。</li>
+</ul>
+
+<h3>⚙️ 完成情况列标签（四个颜色）</h3>
+<p><span class="tag t1">已改成图文</span> <span class="tag t2">已改成视频</span> <span class="tag t3">已改成文章</span> <span class="tag t4">已改写待审核</span>
+<span class="sub">稿件生成阶段统一打橙色「已改写待审核」。</span></p>
+
+<h2 id="setup">🚀 部署逻辑：8 步在干嘛、为什么（要抄的提示词在下一节）</h2>
+<div class="rst">本节是<b>部署逻辑</b>——讲清每一步「为什么做、要做什么、怎么算完成」。<b>要复制给 AI 的现成提示词，见下方「📋 提示词」一节</b>（懒人版 / 步骤版都在那）。</div>
+<div class="rst">🛑 <b>第一闸门：先问后做</b><br>
+本页是<b>模板</b>。里面所有 ⚙️ / ⬜ 都是<b>占位</b>，不是可用的真实配置。<b>必须先让 AI 问你「作者人设、内容赛道」等变量，你逐项填好、复述确认后，才进入下面任何一步</b>；<span class="bad">严禁拿示例值直接开跑</span>。</div>
+
+<div class="step">
+<div class="steptop"><span class="no">前</span><h4>先把底座装到本机</h4></div>
+<div class="why"><b>为什么：</b>本 skill 是一套模板文件，得先放进 WorkBuddy 的 <code>skills</code> 目录，AI 才读得到，后面才能复制成你自己的版本。</div>
+<div class="do"><b>你要做的：</b>让 AI 到 GitHub 搜索 <code>self-media-content-base</code> 这个 skill，认准 <code>caodoris471</code> 发布的版本，下载并安装到 <code>skills</code> 目录（下载解压或命令行安装都行）。</div>
+<div class="kv"><b class="done">✅ 怎么确认：</b>skills 目录下能看到这个 skill，且三部分齐全。</div>
+</div>
+
+<div class="step">
+<div class="steptop"><span class="no">0</span><h4>确认采集引擎已内置</h4></div>
+<div class="why"><b>为什么：</b>本 skill 是「大脑」，只负责规则和重写；<b>真正去平台上把内容和语音取下来的，是采集引擎 <code>blogger-video-pipeline</code></b>。它已内置在本包目录里，后面所有视频类素材都靠它。</div>
+<div class="do"><b>你要做的：</b>确认内置目录里 <code>SKILL.md</code> + <code>scripts/</code> + <code>references/</code> 三部分齐全，再跑一条视频信息做验证。</div>
+<div class="kv"><b class="done">✅ 怎么确认：</b>三个部分齐全 + 能返回 1 条视频信息（有标题/点赞数）。</div>
+</div>
+
+<div class="step">
+<div class="steptop"><span class="no">1</span><h4>把底座复制成你自己的 skill</h4></div>
+<div class="why"><b>为什么：</b>底座是通用模板，可能同时服务好几个人。你要的是「只服务你自己」的那一份——它会记住你的语气、你的表名。<b>不要直接改底座本身</b>。</div>
+<div class="do"><b>你要做的：</b>直接说「基于这个底座给我装一份」，AI 反过来问你：skill 叫什么名、账号归属写谁、做哪个赛道。你答完它自己复制、改名、替换。</div>
+<div class="kv"><b class="done">✅ 怎么确认：</b>新开一个对话，能选到你这个新 skill。</div>
+</div>
+
+<div class="step">
+<div class="steptop"><span class="no">2</span><h4>本地环境五项（缺一个，链条就断在那）</h4></div>
+<div class="why"><b>为什么：</b>重写的活儿全靠本机程序干：<b>Python</b> 跑脚本、<b>ffmpeg</b> 抽音频、<b>语音转写模型</b> 把话转成字、<b>浏览器</b> 打开网页取内容、<b>飞书工具</b> 读写飞书。五项像流水线上的五台机器，哪台没通电，料就卡在那。</div>
+<table>
+  <colgroup><col style="width:26%"><col style="width:44%"><col style="width:30%"></colgroup>
+  <tr><th>要装什么</th><th>说明（为什么要它）</th><th>验证方式</th></tr>
+  <tr><td><b>Python 3.12</b></td><td>跑所有脚本</td><td>看版本号</td></tr>
+  <tr><td><b>ffmpeg</b></td><td>视频抽音频、切片段</td><td>看版本号</td></tr>
+  <tr><td><b>语音转写模型</b></td><td>本地把语音转成文字，不开云端</td><td>离线能加载模型</td></tr>
+  <tr><td><b>浏览器 + 自动化</b></td><td>打开网页取内容</td><td>能无头打开网页</td></tr>
+  <tr><td><b>飞书工具</b></td><td>所有飞书读写都走它</td><td>看版本号</td></tr>
+</table>
+<div class="do"><b>你要做的：</b>让 AI 逐项查，缺啥装啥，五项全绿再进下一步。</div>
+</div>
+
+<div class="step">
+<div class="steptop"><span class="no">3</span><h4>飞书授权（给 AI 一把钥匙）</h4></div>
+<div class="why"><b>为什么：</b>素材和稿子都存在<b>你的飞书</b>里。AI 想读写，得先拿到你的授权。这一步做完，后面才能建表、写文档。</div>
+<div class="do"><b>你要做的：</b>只有一件事——<b>手机飞书扫码</b>。</div>
+<div class="kv"><b class="done">✅ 怎么确认：</b>能看到登录用户；随便读一次表格能返回子表列表。</div>
+</div>
+
+<div class="step">
+<div class="steptop"><span class="no">4</span><h4>建飞书表格 + 表头</h4></div>
+<div class="why"><b>为什么：</b>表头 = 你和 AI 之间的「字段合同」。素材往哪一列写、进度看哪一列、稿件链接贴哪一列，全由首行决定。<b>表头建错或顺序不对，后面写进去的数据就是乱的</b>——所以这一步宁慢勿错，建完必须回读。</div>
+<div class="do"><b>你要做的：</b>告诉 AI 你要哪几张表，然后<b>核对回读出来的表头</b>。</div>
+<table>
+  <colgroup><col style="width:26%"><col style="width:74%"></colgroup>
+  <tr><th>表（建几张看你用几条流水线）</th><th>首行表头（按顺序，从 A 列起）</th></tr>
+  <tr><td><b>① 素材总表</b><br><span class="sub">转发 / 周采集都落这</span></td><td>序号 · 账号归属 · 平台 · 类型 · 内容栏目 · 标题 · 链接 · 口播逐字稿改写 · 是否符合改写 · 迫切程度 · 完成情况 · 发布情况</td></tr>
+  <tr><td><b>② 参考账号表</b><br><span class="sub">周采集读名单用</span></td><td>序号 · 账号归属 · 平台 · ID · 主页链接 · 参考标签 · 备注</td></tr>
+  <tr><td><b>③ 周采集结果表</b></td><td>视频采集日期 · 账号归属 · 平台 · 账号ID · 视频链接/截图 · 视频标题 · 视频逐字稿/文案 · 改写口播稿/改写文案 · 完成情况</td></tr>
+  <tr><td><b>④ 两张资讯表</b><br><span class="sub">分开建，不许交叉写</span></td><td>新闻日期 · 新闻链接 · 新闻内容 · 选题方向 · 文字稿 · 口播稿 · 完成情况</td></tr>
+</table>
+</div>
+
+<div class="step">
+<div class="steptop"><span class="no">5</span><h4>建知识库节点（稿子的家）</h4></div>
+<div class="why"><b>为什么：</b>改写稿是两三千字的长文，<b>塞不进表格单元格</b>。所以稿子建成飞书文档放在知识库里，表格里只放一个链接。这个「稿子都放哪」的位置就叫父节点。</div>
+<div class="do"><b>你要做的：</b>让 AI 建一个空间 + 「改写稿」父节点，再建一篇测试文档确认你能点开看到。</div>
+</div>
+
+<div class="step">
+<div class="steptop"><span class="no">6</span><h4>设「完成情况」下拉（红绿灯）</h4></div>
+<div class="why"><b>为什么：</b>这张表你每天会扫一眼。<b>橙色的「已改写待审核」就是信号灯</b>——没做成下拉+上色，它就只是灰扑扑的文字，你没法一眼看出哪些等着你审。</div>
+<div class="do"><b>你要做的：</b>给「完成情况」这一列设 4 个带色下拉（见文末），AI 每出一篇稿都自动打橙色「已改写待审核」。</div>
+</div>
+
+<div class="step">
+<div class="steptop"><span class="no">7</span><h4>开通微信助理（⚠️ 必须你本人扫码）</h4></div>
+<div class="why"><b>为什么：</b>这是「素材怎么进来」最省事的口子——<b>手机上刷到好内容 → 微信分享给助理 → 剩下全自动</b>。不做这步也能跑（定时任务照常），但你手动投喂就得回来开电脑。</div>
+<div class="do"><b>你自己做的事（AI 代替不了）：</b>WorkBuddy 左侧「助理」→ 齿轮「助理设置」→ 找到「微信助理集成」点「配置」→ 手机微信扫码 → 状态变「已绑定」→ 发一条分享卡片测试。</div>
+</div>
+
+<div class="step">
+<div class="steptop"><span class="no">8</span><h4>先跑一次最小闭环，再挂定时任务</h4></div>
+<div class="why"><b>为什么先跑闭环：</b>定时任务一旦挂上就每天自动跑，<b>如果链路本身有问题，它会每天给你一堆废数据</b>。所以先手动跑一条，确认「获取 → 重写 → 闸门 → 建档 → 回写」全通，再让它自动化。</div>
+<div class="do"><b>你要做的：</b>挑一条真实素材发给 AI 跑通；跑通后再让它建三个定时任务。</div>
+<table>
+  <colgroup><col style="width:30%"><col style="width:22%"><col style="width:48%"></colgroup>
+  <tr><th>定时任务</th><th>建议时间</th><th>要点</th></tr>
+  <tr><td>跨境资讯周采集</td><td><b>每周五 08:30</b></td><td rowspan="2">两张资讯表<b>各一个独立任务</b>，只写自己那张；采集窗口 = <b>最近 7 天</b>；判「是」的<b>每次最多改写 12 条</b>，超出排队下次优先</td></tr>
+  <tr><td>AI 资讯周采集</td><td><b>每周五 08:35</b></td></tr>
+  <tr><td>参考账号周采集</td><td>每周五 09:00</td><td>账号逐个串行处理，不并发；遇到异常立即停手</td></tr>
+</table>
+</div>
+
+<h2 id="prompt">📋 提示词：两条路选一条（懒人版 / 步骤版）</h2>
+<div class="rst">装法就两条路，装的<b>是同一套东西</b>：<b>想省事 → 懒人版</b>（复制一整段话，AI 按 Step 0–8 带你装完，你只做「扫码、确认」）；<b>想搞懂每步 / 出问题要排查 → 步骤版</b>（前 + Step 0–8，每步一段、独立可复制）。<b>点下面两个标签切换，一次只显示一种。</b></div>
+
+<div class="tabs">
+  <button class="tabbtn active" id="tab-lazy" onclick="switchTab('lazy')">🅰️ 懒人版 · 复制一整段</button>
+  <button class="tabbtn" id="tab-steps" onclick="switchTab('steps')">🅱️ 步骤版 · Step 0–8 逐段</button>
+</div>
+
+<div class="tabpanel" id="panel-lazy">
+  <div class="copybox">
+    <div class="copyhd"><span>🚀 懒人版：复制这整段直接发给 AI，它会按 8 步带你装完</span><button class="copybtn" onclick="copyPre(this)">复制这段话</button></div>
+    <pre>我要用「自媒体素材库自动化底座」skill 搭一套自动化选题流水线。
+先把底座装到本机：到 GitHub 搜索 self-media-content-base 这个 skill（认准 caodoris471 发布的版本），下载并安装到 skills 目录（下载解压或命令行安装都行）。
+然后打开这个 skill 的 SOP 页，按开头「部署安装 Step 0-8」帮我逐步部署，每步做完先回报结果、等我确认再进下一步。
+
+⚠️ 全程总规则（最重要）：凡是要填的变量——我的名字/账号归属、表名、token、路径、定时时间、赛道关键词——【一律不要用文档里的示例值】，先收集我的信息再动手：部署开始前，先一次性问我要「Step 1 变量清单」里还没确定的项，我答完你再继续。
+
+Step 0 确认采集引擎 blogger-video-pipeline 已内置在本包目录（含 SKILL.md / scripts/ / references/），并跑一条视频信息做验证。
+Step 1 把底座复制成我自己的 skill：先问我要「skill 名字」和「账号归属」，再复制改名替换，改完让我确认 5 个必需文件都在。
+Step 2 逐项检查本地环境五项：Python 3.12、ffmpeg、faster-whisper large-v3（离线可用）、Playwright + Edge、lark-cli。缺哪项装哪项，装完复验并把结果列表给我。
+Step 3 带我做飞书授权：lark-cli auth login --no-wait --json，把授权链接给我（要二维码就用 Python qrcode 生成并回读验证，不要手动给 URL 加引号）。
+Step 4 在飞书建表格「我的自媒体素材库」，按表头清单建 4 类子表并写入首行，把 spreadsheet_token 和各 sheet_id 给我。
+Step 5 建知识库空间和「改写稿」父节点，把 space_id 和 node_token 给我，并建一篇测试文档验证能挂上去。
+Step 6 给素材表完成情况列设 4 个带色下拉标签（已改成图文/已改成视频/已改成文章/已改写待审核）。
+Step 7 提醒我：这一步我本人去扫码开通微信助理，不用来帮我做。
+Step 8 先跑一次最小闭环（我随后发你一条素材链接），跑通后再帮我建三个定时任务（跨境资讯周采集 每周五 08:30、AI 资讯周采集 每周五 08:35、参考账号周采集 每周五 09:00），prompt 里所有表名和 token 换成我这边的真实值，采集窗口必须写「最近 7 天」。
+
+全部做完后，把这张表给我：配置项 / 我的真实值，方便我以后改。</pre>
+  </div>
+  <div class="kv"><b>⚙️ AI 会问你的变量（Step 1 变量清单）：</b>① skill 名字 ② 账号归属（你的名字/人设名）③ 内容赛道（决定选题黑白名单和信源）。其余 token、路径、定时时间由 AI 在后续步骤里现做现拿，<b>不需要你提前准备</b>。</div>
+</div>
+
+<div class="tabpanel hidden" id="panel-steps">
+  <div class="rst">适合想搞清楚每步在干嘛、或装到一半出问题要对症排查的人。<b>先做「前置」拿到底座</b>，再走 Step 0–8；命令都让 AI 敲，你只做「扫码、确认」这类给人做的操作。</div>
+
+  <div class="copybox"><div class="copyhd"><span>💬 前置 · 复制给 AI</span><button class="copybtn" onclick="copyPre(this)">复制</button></div><pre>帮我把这个 skill 从 GitHub 装到本机：
+到 GitHub 搜索 self-media-content-base（认准 caodoris471 发布的版本），下载安装到 skills 目录下，装完检查 SKILL.md、SOP 页、采集引擎三部分齐全。</pre></div>
+
+  <div class="copybox"><div class="copyhd"><span>💬 Step 0 · 复制给 AI</span><button class="copybtn" onclick="copyPre(this)">复制</button></div><pre>帮我确认采集引擎 blogger-video-pipeline 已内置在本包目录（SKILL.md、scripts/、references/ 三部分齐全）；
+然后跑一次最小验证：获取 1 条小红书视频的信息（只要信息，先不获取内容），把结果和路径一起回报给我。</pre></div>
+
+  <div class="copybox"><div class="copyhd"><span>💬 Step 1 · 复制给 AI</span><button class="copybtn" onclick="copyPre(this)">复制</button></div><pre>请基于「自媒体素材库自动化底座」给我安装我自己的版本。
+规则：不要用文档里的示例值——先列一份「需要我提供 / 需要我修改的变量清单」问我（至少包括：skill 名字、账号归属、内容赛道），我回答后再动手：
+复制底座目录成我的 skill → 按我的回答改 SKILL.md 顶部 name 和全文账号归属 → 改完列出目录，确认 5 项都在：SKILL.md、SOP 页、全流程说明、使用说明、references/ 文件夹。</pre></div>
+
+  <div class="copybox"><div class="copyhd"><span>💬 Step 2 · 复制给 AI</span><button class="copybtn" onclick="copyPre(this)">复制</button></div><pre>请检查我这台机器的运行环境，五项逐项验证并存一份结果列表给我：
+1) Python 版本是否 &gt;= 3.12 且 &lt; 3.13；
+2) ffmpeg -version 是否有输出；
+3) Python 里能否 import faster_whisper，且 large-v3 模型缓存已在本地（HF_HUB_OFFLINE=1 能加载）；
+4) Playwright 是否已安装、能否用 channel="msedge" 无头打开网页；
+5) lark-cli --version 是否有输出。
+缺哪项就帮我装哪项，装完再复验一遍。五项全绿再进下一步。</pre></div>
+
+  <div class="copybox"><div class="copyhd"><span>💬 Step 3 · 复制给 AI</span><button class="copybtn" onclick="copyPre(this)">复制</button></div><pre>帮我做飞书授权：
+1) 运行 lark-cli auth login --no-wait --json，把授权链接给我；
+2) 如果我需要扫码图，用 Python 的 qrcode 库生成（生成后必须回读解码，确认内容和我给的 URL 完全一致）——不要给 URL 手动加引号，那会让二维码扫不出来；
+3) 授权完成后跑 lark-cli auth status，把当前登录用户告诉我。</pre></div>
+
+  <div class="copybox"><div class="copyhd"><span>💬 Step 4 · 复制给 AI</span><button class="copybtn" onclick="copyPre(this)">复制</button></div><pre>在飞书给我建一套表：
+1) 新建电子表格「我的自媒体素材库」；
+2) 按 SOP 页「Step 4」那张表头清单建 4 类子表，并写入各自首行表头；
+3) 中文表头必须用 sheets +cells-set 写（+csv-put 会吃掉中文首字）；
+4) 建完把 spreadsheet_token 和每个 sheet_id 列给我，并回读首行让我核对字和顺序。</pre></div>
+
+  <div class="copybox"><div class="copyhd"><span>💬 Step 5 · 复制给 AI</span><button class="copybtn" onclick="copyPre(this)">复制</button></div><pre>帮我建飞书知识库：
+1) lark-cli wiki +space-create 建空间「我的自媒体素材库」；
+2) wiki +node-create 在该空间下建父节点「改写稿」；
+3) wiki +node-list 把 space_id 和父节点 node_token 给我；
+4) 在该节点下建一篇测试文档，确认我能点开看到。</pre></div>
+
+  <div class="copybox"><div class="copyhd"><span>💬 Step 6 · 复制给 AI</span><button class="copybtn" onclick="copyPre(this)">复制</button></div><pre>给素材表的完成情况列设下拉：
+options = ["已改成图文","已改成视频","已改成文章","已改写待审核"]
+colors  = ["#c3dd40","#ad82f7","#b1e8fc","#ff8800"]
+开多选（--multiple true）和高亮（--highlight true）。
+注意：这一列如果已经有下拉，重设时四个值必须一起传，否则会被截断成三个。</pre></div>
+
+  <div class="copybox"><div class="copyhd"><span>💬 Step 7 · 复制给 AI</span><button class="copybtn" onclick="copyPre(this)">复制</button></div><pre>我刚绑定好微信助理。我现在从微信给你发一条小红书分享。
+请你收到后：读出里面的原始链接（注意保留完整的 xsec_token，不要清洗掉），
+按 skill 规则在素材表登记这一行，把「平台/类型/标题/链接」四列回读给我确认。</pre></div>
+
+  <div class="copybox"><div class="copyhd"><span>💬 Step 8 · 复制给 AI</span><button class="copybtn" onclick="copyPre(this)">复制</button></div><pre>先跑一次最小闭环：我用这条素材 &lt;在这里贴一条小红书/公众号链接&gt;。
+请你走完整条链路并逐步回报：获取内容 → 判定类型（视频/图文/文章）→ 视频的话获取并转文字 → 按人设改写 → 跑 qa_check 闸门 → 建成一个飞书文档（挂在父节点下）→ 在素材表回写：文档链接列贴卡片、完成情况列打「已改写待审核」→ 最后回读确认文档打得开、内容完整。
+
+跑通之后，再帮我建三个定时任务（跨境资讯周采集 每周五 08:30、AI 资讯周采集 每周五 08:35、参考账号周采集 每周五 09:00），
+prompt 直接用本 skill SOP 页「入口流水线」里各卡片的现成模板，但要把里面所有表名、token、脚本路径替换成我这边的真实值。</pre></div>
+</div>
+
+<h2 id="vars">⚙️ 可变量地图 —— 逐项替换（橙色虚线框 = 可换的地方）</h2>
+<div class="rst">下面这张地图列出<b>整套流程里所有可换的地方</b>。装完之后，回来按这张表把占位值换成<b>你自己的真实值</b>。改完 1、3、7（人设 / 选题 / 飞书坐标）这三件，流水线就能跑起来。<b>引擎部分（获取、转写、闸门、入库）是通用的，不建议改</b>。</div>
+<div style="background:#fffaf0;border:1px dashed #ff8800;border-radius:12px;padding:14px 18px;margin:14px 0;">
+<table>
+  <colgroup><col style="width:6%"><col style="width:20%"><col style="width:30%"><col style="width:44%"></colgroup>
+  <tr><th>#</th><th>可变量</th><th>底座占位值</th><th>改成什么 / 在哪改</th></tr>
+  <tr><td>1</td><td><b>作者人设与语气</b></td><td><span style="background:#fff7e6;border:1px dashed #ff8800;border-radius:5px;padding:0 5px;color:#a85800;font-weight:600;">{作者}</span>（示例：某赛道操盘手 / 你的账号人设名）</td><td>整份重写 <code>references/roles.md</code>：行业背景、语气、口癖、禁忌、CTA 习惯。所有稿子按它写</td></tr>
+  <tr><td>2</td><td><b>内容栏目词表</b></td><td>示例：工具 / 知识科普 / 平台运营</td><td>你自己的栏目；改 SKILL.md 自动分类表 + 表里的下拉选项</td></tr>
+  <tr><td>3</td><td><b>选题黑白名单</b>（收什么 / 剔除什么）</td><td>白 = 你的赛道 + 提效场景；黑 = 与赛道无关 / 纯娱乐 / 纯炫技</td><td>周采集卡的「主题筛选」行 —— <b>整表替换成你的赛道</b></td></tr>
+  <tr><td>4</td><td><b>稿件格式</b></td><td>文章三节式 / 视频·图文两段式</td><td>要专属模板就在稿件章节模板加一节，并同步闸门类型</td></tr>
+  <tr><td>5</td><td><b>热度阈值 / 时间窗</b></td><td>点赞达标 · 近 30 天</td><td>周采集卡；改完同步改脚本与闸门配置</td></tr>
+  <tr><td>6</td><td><b>信源清单</b></td><td>示例：科技媒体 / 行业媒体 / 官方公告</td><td>资讯周采集卡；只留实测可达的源</td></tr>
+  <tr><td>7</td><td><b>飞书坐标</b></td><td><span style="background:#fff7e6;border:1px dashed #ff8800;border-radius:5px;padding:0 5px;color:#a85800;font-weight:600;">{素材表ID}</span> / 各子表 ID / 知识库父节点</td><td>列名对照 + 常量表；列名按你自己表头定位，不硬记字母</td></tr>
+  <tr><td>8</td><td><b>定时任务 ID / 时间</b></td><td>每周五 08:30 / 08:35 / 09:00（三条错开）</td><td>各卡片；改 automation prompt，不要误改同名任务</td></tr>
+  <tr><td>9</td><td><b>脚本目录与命令</b></td><td><span style="background:#fff7e6;border:1px dashed #ff8800;border-radius:5px;padding:0 5px;color:#a85800;font-weight:600;">{脚本目录}</span>（示例 <code>scripts/</code>）</td><td>各链路卡的命令示例；放到你自己的目录后全局替换</td></tr>
+  <tr><td>10</td><td><b>完成情况标签</b></td><td>已改写待审核（橙）等 4 个</td><td>完成情况列四色标签；重建下拉</td></tr>
+  <tr><td>11</td><td><b>浏览器 / 登录态</b></td><td>浏览器 + 登录状态（放项目目录独立配置）</td><td>登录状态放项目目录独立配置，别指向真实浏览器</td></tr>
+</table>
+</div>
+
+<footer>
+本页为演示版，已去除全部真实数据与敏感词。完整版与 <code>SKILL.md</code>、<code>references/</code> 同源；冲突时以 SKILL.md 为准。
+</footer>
+
+</main>
+</div>
+</div>
+
+<script>
+function copyPre(btn){
+  var pre = btn.closest('.copybox').querySelector('pre');
+  var txt = pre.innerText;
+  var done = function(){ var old = btn.textContent; btn.textContent = '已复制 ✓'; setTimeout(function(){ btn.textContent = old; }, 1500); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done);
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta); done();
+  }
+}
+function switchTab(name){
+  var lazy = document.getElementById('panel-lazy');
+  var steps = document.getElementById('panel-steps');
+  var bl = document.getElementById('tab-lazy');
+  var bs = document.getElementById('tab-steps');
+  if(name === 'lazy'){
+    lazy.classList.remove('hidden'); steps.classList.add('hidden');
+    bl.classList.add('active'); bs.classList.remove('active');
+  } else {
+    steps.classList.remove('hidden'); lazy.classList.add('hidden');
+    bs.classList.add('active'); bl.classList.remove('active');
+  }
+}
+</script>
+</body>
+</html>
